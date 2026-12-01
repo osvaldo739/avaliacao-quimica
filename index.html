@@ -481,9 +481,6 @@
             </button>
           </form>
 
-          <div class="mt-5 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
-            Senha mestra padrão: <code class="text-slate-800 font-mono font-semibold bg-slate-100 px-2 py-0.5 rounded border border-slate-300">ADMIN123</code>
-          </div>
         </div>
       </div>
     </section>
@@ -1032,7 +1029,7 @@
     const DEFAULT_SETTINGS = {
       examTitle: "Avaliação Oficial de Química",
       durationMinutes: 45,
-      masterPassword: "ADMIN123",
+      masterPassword: "ADMIN9431",
       creatorContact: "943 108 386",
       creatorEmail: "osvaldobraga739@gmail.com",
       professorName: "Osvaldo Pacavira Braga",
@@ -1084,6 +1081,9 @@
         const parsed = JSON.parse(raw);
         if (parsed.settings && parsed.settings.examVersion === "v8_added_subitems_20valores") {
           state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+          if (state.settings.masterPassword === "ADMIN123") {
+            state.settings.masterPassword = DEFAULT_SETTINGS.masterPassword;
+          }
           state.questions = Array.isArray(parsed.questions) && parsed.questions.length > 0 ? parsed.questions : JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
           state.accessCodes = Array.isArray(parsed.accessCodes) ? parsed.accessCodes : [];
           state.submissions = Array.isArray(parsed.submissions) ? parsed.submissions : [];
@@ -1156,7 +1156,13 @@
       const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main');
       onSnapshot(settingsRef, (snap) => {
         if (snap.exists()) {
-          state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+          const settings = snap.data();
+          if (settings.masterPassword === "ADMIN123") {
+            settings.masterPassword = DEFAULT_SETTINGS.masterPassword;
+            setDoc(settingsRef, { masterPassword: DEFAULT_SETTINGS.masterPassword }, { merge: true })
+              .catch((err) => console.error("Erro ao atualizar a senha mestra padrão:", err));
+          }
+          state.settings = { ...DEFAULT_SETTINGS, ...settings };
           updatePublicSettingsUI();
           populateSettingsForm();
           saveLocalState();
@@ -2377,7 +2383,7 @@
     function populateSettingsForm() {
       document.getElementById('cfg-exam-title').value = state.settings.examTitle || "";
       document.getElementById('cfg-exam-duration').value = state.settings.durationMinutes || 45;
-      document.getElementById('cfg-master-password').value = state.settings.masterPassword || "ADMIN123";
+      document.getElementById('cfg-master-password').value = state.settings.masterPassword || "ADMIN9431";
       document.getElementById('cfg-creator-contact').value = state.settings.creatorContact || "943 108 386";
     }
 
@@ -2387,7 +2393,7 @@
         ...state.settings,
         examTitle: document.getElementById('cfg-exam-title').value.trim() || "Avaliação Oficial de Química",
         durationMinutes: Math.max(1, parseInt(document.getElementById('cfg-exam-duration').value, 10) || 45),
-        masterPassword: document.getElementById('cfg-master-password').value.trim() || "ADMIN123",
+        masterPassword: document.getElementById('cfg-master-password').value.trim() || "ADMIN9431",
         creatorContact: document.getElementById('cfg-creator-contact').value.trim() || "943 108 386"
       };
 
