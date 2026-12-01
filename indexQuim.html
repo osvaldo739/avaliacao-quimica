@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avaliação Online de Química — Prof. Osvaldo Pacavira Braga</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografia Académica: Plus Jakarta Sans, Merriweather & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Merriweather:ital,wght@0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Merriweather', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#0a1628',
+              900: '#10233f',
+              800: '#19355e',
+              700: '#234980',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    .academic-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+    }
+    .academic-subcard {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    /* Impede seleção acidental durante a avaliação ativa */
+    .no-select-exam {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    /* Ocultação temporária ao detetar tentativa de captura de ecrã */
+    .screen-shield-active #exam-questions-container,
+    .screen-shield-active #view-active-exam {
+      filter: blur(18px);
+      opacity: 0.12;
+      transition: filter 0.12s ease, opacity 0.12s ease;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-navy-800 selection:text-white">
+
+  <!-- NOTIFICAÇÕES / TOASTS -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL DE CONFIRMAÇÃO -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-300 shadow-2xl">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="confirm-icon-box" class="w-10 h-10 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-circle-question"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Confirmar Ação</h3>
+      </div>
+      <p id="confirm-message" class="text-slate-600 text-sm leading-relaxed mb-6">Tem certeza que deseja prosseguir?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold border border-slate-300 transition">
+          Cancelar
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABEÇALHO INSTITUCIONAL -->
+  <header class="w-full bg-navy-950 text-white border-b-4 border-amber-500 sticky top-0 z-30 shadow-md">
+    <div class="bg-navy-900 border-b border-navy-800/80 text-xs text-slate-300">
+      <div class="max-w-6xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-chalkboard-user text-amber-400"></i>
+          <span>Docente Responsável: <strong class="text-white font-semibold">Prof. Osvaldo Pacavira Braga</strong></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="https://wa.me/244943108386" target="_blank" rel="noopener" class="hover:text-amber-300 transition flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+            <span>943 108 386</span>
+          </a>
+          <a href="mailto:osvaldobraga739@gmail.com" class="hover:text-amber-300 transition flex items-center gap-1.5">
+            <i class="fa-regular fa-envelope text-amber-400"></i>
+            <span>osvaldobraga739@gmail.com</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-white text-navy-950 flex items-center justify-center shadow-sm border-2 border-amber-400 shrink-0">
+          <svg class="w-7 h-7 text-navy-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"/>
+            <path d="M10 3v5.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 8.5V3"/>
+            <path d="M7.5 14h9"/>
+            <circle cx="10.5" cy="17.5" r="0.8" fill="currentColor"/>
+            <circle cx="13.8" cy="16.5" r="0.8" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-amber-400 block">Disciplina de Química • Avaliação Escrita</span>
+          <h1 class="text-base sm:text-lg font-serif font-bold tracking-tight text-white">
+            Portal de Provas — Prof. Osvaldo Pacavira Braga
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div id="sync-status" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-navy-900 border border-navy-700 text-xs text-slate-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-text">A iniciar...</span>
+        </div>
+
+        <button id="btn-open-admin-login" onclick="showView('view-admin-login')" class="px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-700 text-white border border-navy-600 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-user-tie text-amber-400"></i>
+          <span>Área do Criador</span>
+        </button>
+
+        <button id="btn-back-home" onclick="exitAdminToHome()" class="hidden px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-700 text-white border border-navy-600 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-arrow-left text-amber-400"></i>
+          <span>Área do Estudante</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 sm:py-12 flex flex-col justify-center">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: ACESSO DO ESTUDANTE (APENAS SENHA INDIVIDUAL)                 -->
+    <!-- ===================================================================== -->
+    <section id="view-student-login" class="max-w-md w-full mx-auto">
+      <div class="academic-card rounded-2xl overflow-hidden">
+        <div class="bg-navy-900 px-6 py-5 border-b border-slate-200 text-white">
+          <div class="flex items-center justify-between text-xs text-amber-300 font-semibold uppercase tracking-wider mb-1">
+            <span>Acesso do Estudante</span>
+            <span>Cotação: 20,0 Valores</span>
+          </div>
+          <h2 id="exam-public-title" class="text-xl sm:text-2xl font-serif font-bold text-white">Avaliação Oficial de Química</h2>
+          <p class="text-xs text-slate-300 mt-1">Prof. Osvaldo Pacavira Braga</p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <p class="text-slate-600 text-sm leading-relaxed mb-5">
+            Introduza a sua <strong class="text-slate-900">senha individual</strong> disponibilizada pelo professor para aceder à avaliação. Cada senha é de uso único.
+          </p>
+
+          <form id="student-login-form" class="space-y-4">
+            <div class="p-4 rounded-xl bg-navy-950/[0.03] border-2 border-navy-900/20">
+              <label for="student-passcode-input" class="block text-xs font-extrabold uppercase tracking-wider text-navy-900 mb-2">
+                Senha Individual do Estudante
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-navy-800">
+                  <i class="fa-solid fa-key"></i>
+                </span>
+                <input
+                  type="text"
+                  id="student-passcode-input"
+                  placeholder="Introduza a sua senha individual"
+                  autocomplete="off"
+                  required
+                  class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white border border-slate-300 focus:border-navy-900 focus:ring-2 focus:ring-navy-900/20 text-slate-950 font-mono font-bold text-base uppercase tracking-wider outline-none transition"
+                />
+              </div>
+            </div>
+
+            <div id="student-login-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs flex items-start gap-2.5">
+              <i class="fa-solid fa-circle-exclamation text-red-600 mt-0.5"></i>
+              <span id="student-login-error-msg">Senha inválida ou já utilizada.</span>
+            </div>
+
+            <button type="submit" id="btn-verify-student" class="w-full py-3.5 px-6 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 transition">
+              <span>Validar Senha e Continuar</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+
+          <div class="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Apoio do docente:</span>
+            <a href="https://wa.me/244943108386?text=Ol%C3%A1%20Prof.%20Osvaldo%20Pacavira%20Braga%2C%20preciso%20de%20apoio%20com%20a%20minha%20senha%20da%20prova%20de%20Qu%C3%ADmica." target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:text-emerald-800">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <span>WhatsApp: 943 108 386</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: TERMO DE COMPROMISSO E NORMAS DA AVALIAÇÃO                    -->
+    <!-- ===================================================================== -->
+    <section id="view-exam-rules" class="hidden max-w-2xl w-full mx-auto">
+      <div class="academic-card rounded-2xl overflow-hidden">
+        <div class="bg-navy-900 px-6 py-5 text-white flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Normas de Realização</span>
+            <h2 class="text-xl font-serif font-bold mt-0.5">Estudante: <span id="rules-student-name" class="text-amber-300">---</span></h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Turma: <span id="rules-student-class" class="font-semibold text-white">---</span> •
+              Senha: <span id="rules-student-code" class="font-mono font-semibold text-amber-200">---</span>
+            </p>
+          </div>
+          <i class="fa-solid fa-file-signature text-2xl text-slate-300"></i>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="bg-red-50 border-l-4 border-red-600 rounded-r-xl p-4 sm:p-5 mb-5">
+            <h3 class="text-red-900 font-bold text-sm sm:text-base flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-triangle-exclamation text-red-600"></i>
+              MONITORAMENTO ANTI-SAÍDA DA PÁGINA
+            </h3>
+            <p class="text-slate-700 text-sm leading-relaxed">
+              Enquanto a prova estiver ativa, <strong>não pode sair desta página</strong>, mudar de separador, minimizar a janela ou alternar para outras aplicações. Se o fizer, a prova será <strong>encerrada imediatamente</strong>, os valores respondidos até ao momento serão calculados sobre 20,0 valores e o envio será registado como <strong>ENCERRADA POR SAÍDA DA PÁGINA</strong> para o Prof. Osvaldo Pacavira Braga.
+            </p>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 mb-6 text-xs text-amber-950 leading-relaxed">
+            <strong class="font-bold"><i class="fa-solid fa-shield-halved mr-1"></i>Proteção contra captura de ecrã e impressão:</strong> Durante a avaliação ativa, teclas e atalhos como <code class="font-mono">PrintScreen</code>, <code class="font-mono">Ctrl/Cmd+Shift+S</code>, <code class="font-mono">Ctrl/Cmd+P</code>, <code class="font-mono">Ctrl/Cmd+C</code>, <code class="font-mono">Ctrl/Cmd+U</code> e clique direito são bloqueados, com ocult</em>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 text-center">
+            <div class="academic-subcard rounded-xl p-3.5">
+              <div class="text-xs text-slate-500 font-medium mb-1">Estrutura</div>
+              <div id="rules-question-count" class="text-base font-bold text-slate-900">7 Questões</div>
+            </div>
+            <div class="academic-subcard rounded-xl p-3.5">
+              <div class="text-xs text-slate-500 font-medium mb-1">Duração</div>
+              <div id="rules-duration" class="text-base font-bold text-navy-800">45 Minutos</div>
+            </div>
+            <div class="academic-subcard rounded-xl p-3.5">
+              <div class="text-xs text-slate-500 font-medium mb-1">Cotação Total</div>
+              <div id="rules-total-points" class="text-base font-bold text-emerald-700">20,0 valores</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 justify-end pt-2 border-t border-slate-200">
+            <button onclick="cancelRulesAndReturn()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold text-sm transition">
+              Voltar
+            </button>
+            <button onclick="startMonitoredExam()" class="px-6 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Iniciar Prova Monitorada</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: FOLHA DE PROVA ATIVA                                          -->
+    <!-- ===================================================================== -->
+    <section id="view-active-exam" class="hidden w-full max-w-4xl mx-auto no-select-exam">
+      <div class="bg-white rounded-xl p-4 mb-6 border-2 border-navy-900 sticky top-20 z-20 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-red-600 shrink-0" title="Sessão Monitorada"></span>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-red-700">
+                Avaliação em Curso — Não Saia Desta Página
+              </div>
+              <div class="text-sm text-slate-700">
+                <strong id="active-student-name" class="text-slate-950">---</strong>
+                <span class="text-xs text-slate-600 ml-1">(<span id="active-student-class">---</span>)</span>
+                <span class="text-xs font-mono text-slate-500 ml-1">[<span id="active-student-code">---</span>]</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Concluídas</div>
+              <div id="active-progress-text" class="text-sm font-bold text-navy-900">0 / 7 questões</div>
+            </div>
+            <div class="bg-slate-100 border border-slate-300 px-3.5 py-2 rounded-lg flex items-center gap-2">
+              <i class="fa-regular fa-clock text-navy-900"></i>
+              <span id="exam-timer-display" class="font-mono font-bold text-base sm:text-lg text-slate-900">45:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="academic-card rounded-2xl p-6 mb-6 border-t-4 border-t-navy-900">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
+          <div>
+            <h2 class="font-serif font-bold text-lg sm:text-xl text-slate-900">Avaliação Escrita de Química — Escolha Múltipla</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Docente: <strong>Prof. Osvaldo Pacavira Braga</strong> • Níveis: <strong>Básico</strong>, <strong>Intermédio</strong> e <strong>Avançado</strong></p>
+          </div>
+          <div class="text-xs font-mono bg-slate-100 text-slate-800 px-3 py-1.5 rounded-lg border border-slate-300 self-start sm:self-auto">
+            Cotação Total: 20,0 Valores
+          </div>
+        </div>
+        <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+          Selecione a opção correta em cada questão e alínea — incluindo as alíneas de NOX (<strong class="text-slate-800">a–e</strong> e <strong class="text-slate-800">h. NaNO₃, i. CaCO₃, j. AgCl</strong>) e as equações redox (<strong class="text-slate-800">a–b</strong> e <strong class="text-slate-800">c) KMnO₄ + HCl, d) H₂S + HNO₃</strong>). O sistema calcula os valores automaticamente na escala de 20,0 valores e encerra imediatamente caso saia da página.
+        </p>
+      </div>
+
+      <!-- Aviso de bloqueio de captura de ecrã -->
+      <div id="screen-capture-alert" class="hidden mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-400 text-amber-950 text-xs leading-relaxed flex items-start gap-2.5">
+        <i class="fa-solid fa-shield-halved text-amber-700 text-base shrink-0 mt-0.5"></i>
+        <div>
+          <strong>Tentativa de captura, impressão ou cópia bloqueada.</strong> A visualização foi temporariamente ocultada. Tenha em atenção que o bloqueio por navegador apresenta limitações técnicas perante ferramentas externas do sistema operativo ou câmaras fotográficas.
+        </div>
+      </div>
+
+      <form id="active-exam-form" class="space-y-6">
+        <div id="exam-questions-container" class="space-y-6">
+          <!-- Questões renderizadas via JS -->
+        </div>
+
+        <div class="academic-card rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t-4 border-t-emerald-700">
+          <div class="text-sm text-slate-700">
+            <p class="font-bold text-slate-900">Finalizou a seleção das respostas?</p>
+            <p class="text-xs text-slate-500">Ao submeter, a pontuação em valores será calculada e registada para o Prof. Osvaldo Pacavira Braga.</p>
+          </div>
+          <button type="button" onclick="confirmManualSubmit()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-check-double"></i>
+            <span>Submeter Avaliação</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: COMPROVATIVO DE ENTREGA DO ESTUDANTE                          -->
+    <!-- ===================================================================== -->
+    <section id="view-exam-result" class="hidden max-w-2xl w-full mx-auto">
+      <div id="result-card-wrapper" class="academic-card rounded-2xl p-6 sm:p-8">
+        <div class="text-center pb-6 border-b border-slate-200">
+          <div id="result-status-icon" class="inline-flex items-center justify-center w-14 h-14 rounded-full text-2xl mb-3">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <span id="result-status-badge" class="inline-block text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+              Prova Entregue
+            </span>
+          </div>
+          <h2 id="result-main-title" class="text-2xl font-serif font-bold text-slate-900">Comprovativo Oficial</h2>
+          <p id="result-subtitle" class="text-slate-600 text-sm mt-2 leading-relaxed">
+            Os seus resultados foram calculados e registados para o <strong>Prof. Osvaldo Pacavira Braga</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
+          <div class="academic-subcard rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase font-semibold text-slate-500">Estudante</div>
+            <div id="res-student-name" class="text-sm font-bold text-slate-900 truncate mt-1">---</div>
+            <div id="res-student-class" class="text-[11px] text-slate-500 truncate">---</div>
+          </div>
+          <div class="academic-subcard rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase font-semibold text-slate-500">Respondidas</div>
+            <div id="res-answered-count" class="text-sm font-bold text-navy-900 mt-1">0 / 7</div>
+          </div>
+          <div class="academic-subcard rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase font-semibold text-slate-500">Classificação</div>
+            <div id="res-auto-score" class="text-sm font-bold text-emerald-700 mt-1">0,0 / 20,0 val.</div>
+          </div>
+          <div class="academic-subcard rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase font-semibold text-slate-500">Hora de Registo</div>
+            <div id="res-timestamp" class="text-xs font-mono font-semibold text-slate-700 mt-1.5">--:--</div>
+          </div>
+        </div>
+
+        <!-- Desempenho por Nível de Dificuldade -->
+        <div class="mb-6">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2.5">Desempenho por Nível de Dificuldade</h3>
+          <div id="res-difficulty-breakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- Resumo das Respostas -->
+        <div class="mb-6">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Resumo das Respostas Selecionadas</h3>
+          <div id="res-answers-summary" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- Envio Direto ao Docente -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6">
+          <p class="text-xs font-semibold text-slate-700 mb-2.5">
+            Enviar resumo diretamente ao Prof. Osvaldo Pacavira Braga:
+          </p>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="sendProofViaWhatsApp()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-2 transition">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <span>WhatsApp (943 108 386)</span>
+            </button>
+            <button type="button" onclick="sendProofViaEmail()" class="px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold flex items-center gap-2 transition">
+              <i class="fa-regular fa-envelope"></i>
+              <span>E-mail (osvaldobraga739@gmail.com)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <p class="text-xs text-slate-500">
+            <i class="fa-solid fa-lock text-slate-400 mr-1"></i>
+            Senha individual encerrada após a sessão.
+          </p>
+          <button onclick="resetToHomeAfterFinish()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold transition">
+            Terminar Sessão
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: LOGIN DO CRIADOR (DOCENTE)                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-admin-login" class="hidden max-w-md w-full mx-auto">
+      <div class="academic-card rounded-2xl overflow-hidden">
+        <div class="bg-navy-900 px-6 py-5 text-white">
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Painel do Criador</span>
+          <h2 class="text-xl font-serif font-bold mt-0.5">Prof. Osvaldo Pacavira Braga</h2>
+          <p class="text-xs text-slate-300 mt-1">Introduza a senha mestra para aceder aos envios e gerir senhas.</p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <form id="admin-login-form" class="space-y-4">
+            <div>
+              <label for="admin-master-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                Senha Mestra
+              </label>
+              <input
+                type="password"
+                id="admin-master-input"
+                placeholder="••••••••"
+                required
+                class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-navy-900 focus:ring-2 focus:ring-navy-900/15 text-slate-900 font-mono text-base outline-none transition"
+              />
+            </div>
+
+            <div id="admin-login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs">
+              Senha mestra incorreta.
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-sm transition">
+              Entrar no Painel do Criador
+            </button>
+          </form>
+
+          <div class="mt-5 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
+            Senha mestra padrão: <code class="text-slate-800 font-mono font-semibold bg-slate-100 px-2 py-0.5 rounded border border-slate-300">ADMIN123</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 6: PAINEL DO CRIADOR                                             -->
+    <!-- ===================================================================== -->
+    <section id="view-admin-dashboard" class="hidden w-full space-y-6">
+      <div class="academic-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-l-navy-900">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-navy-800">Painel do Criador • Química</span>
+          <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 mt-0.5">Prof. Osvaldo Pacavira Braga</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            WhatsApp: <strong>943 108 386</strong> • E-mail: <strong>osvaldobraga739@gmail.com</strong>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div class="academic-subcard rounded-xl px-4 py-2.5 text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Senhas</div>
+            <div id="stat-total-codes" class="text-lg font-bold text-slate-900">0</div>
+          </div>
+          <div class="academic-subcard rounded-xl px-4 py-2.5 text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Envios</div>
+            <div id="stat-total-submissions" class="text-lg font-bold text-navy-900">0</div>
+          </div>
+          <div class="academic-subcard rounded-xl px-4 py-2.5 text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Saídas de Página</div>
+            <div id="stat-total-violations" class="text-lg font-bold text-red-700">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Abas do Painel -->
+      <div class="flex flex-wrap gap-2 bg-slate-200/80 p-1.5 rounded-xl border border-slate-300">
+        <button id="tab-btn-results" onclick="switchAdminTab('results')" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 bg-navy-900 text-white shadow-sm transition">
+          <i class="fa-solid fa-table-list"></i>
+          <span>Envios e Notas</span>
+          <span id="badge-submissions-count" class="ml-1 px-2 py-0.5 rounded-full text-xs bg-white/20">0</span>
+        </button>
+        <button id="tab-btn-codes" onclick="switchAdminTab('codes')" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 text-slate-700 hover:bg-white/70 transition">
+          <i class="fa-solid fa-key"></i>
+          <span>Gerir Senhas</span>
+        </button>
+        <button id="tab-btn-questions" onclick="switchAdminTab('questions')" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 text-slate-700 hover:bg-white/70 transition">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Questões e Senha Mestra</span>
+        </button>
+      </div>
+
+      <!-- ABA 1: ENVIOS E NOTAS -->
+      <div id="admin-tab-results" class="space-y-4">
+        <div class="academic-card rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200">
+            <div>
+              <h3 class="text-lg font-serif font-bold text-slate-900">Envios Recebidos em Tempo Real</h3>
+              <p class="text-xs text-slate-500">Consulte notas, filtre desempenho por nível de dificuldade e ajuste pontuações manualmente.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="filter-difficulty-select" class="text-xs font-bold text-slate-700">Nível:</label>
+              <select id="filter-difficulty-select" onchange="renderAdminSubmissionsList()" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 outline-none focus:border-navy-900">
+                <option value="ALL">Todos os Níveis</option>
+                <option value="Básico">Básico</option>
+                <option value="Intermédio">Intermédio</option>
+                <option value="Avançado">Avançado</option>
+              </select>
+              <label for="filter-status-select" class="text-xs font-bold text-slate-700 ml-1">Estado:</label>
+              <select id="filter-status-select" onchange="renderAdminSubmissionsList()" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 outline-none focus:border-navy-900">
+                <option value="ALL">Todos os Estados</option>
+                <option value="completed_normal">Entregue Normalmente</option>
+                <option value="violation_exit">Encerrada por Saída da Página</option>
+                <option value="timeout">Tempo Esgotado</option>
+              </select>
+              <button onclick="exportResultsCSV()" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-2 transition">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Exportar CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="submissions-list-container" class="space-y-3">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 2: GERIR SENHAS -->
+      <div id="admin-tab-codes" class="hidden space-y-6">
+        <div class="academic-card rounded-2xl p-5 sm:p-6">
+          <h3 class="text-lg font-serif font-bold text-slate-900 mb-1">Criar Senha Individual de Uso Único</h3>
+          <p class="text-xs text-slate-500 mb-4">Associa o nome e a turma do estudante à senha individual. A senha fica bloqueada após iniciar ou submeter a avaliação.</p>
+
+          <form id="create-code-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Nome do Estudante</label>
+              <input type="text" id="new-student-name" placeholder="Ex: Carla Sofia Mateus" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-navy-900 text-sm text-slate-900 outline-none" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Turma / N.º</label>
+              <input type="text" id="new-student-class" placeholder="Ex: 11.ª A - N.º 05" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-navy-900 text-sm text-slate-900 outline-none" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Senha Individual</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="new-student-code" placeholder="Ex: QUIM-104" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-navy-900 text-sm font-mono uppercase text-navy-900 font-semibold outline-none" />
+                <button type="button" onclick="fillRandomCode()" title="Gerar senha aleatória" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+                  <i class="fa-solid fa-shuffle"></i>
+                </button>
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-plus"></i>
+                <span>Criar</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="academic-card rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">Senhas Cadastradas</h3>
+            <span class="text-xs text-slate-500">Bloqueio automático após uso</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b-2 border-slate-200 text-[11px] uppercase tracking-wider text-slate-600 bg-slate-50">
+                  <th class="py-3 px-3">Estudante</th>
+                  <th class="py-3 px-3">Turma / N.º</th>
+                  <th class="py-3 px-3">Senha</th>
+                  <th class="py-3 px-3">Estado</th>
+                  <th class="py-3 px-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="codes-table-body" class="divide-y divide-slate-200 text-sm">
+                <!-- Linhas geradas via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 3: QUESTÕES E SENHA MESTRA -->
+      <div id="admin-tab-questions" class="hidden space-y-6">
+        <div class="academic-card rounded-2xl p-5 sm:p-6">
+          <h3 class="text-lg font-serif font-bold text-slate-900 mb-4">Definições Gerais e Senha Mestra</h3>
+          <form id="exam-settings-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Título da Avaliação</label>
+              <input type="text" id="cfg-exam-title" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 outline-none focus:border-navy-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Duração (minutos)</label>
+              <input type="number" id="cfg-exam-duration" min="1" max="240" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 outline-none focus:border-navy-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Nova Senha Mestra</label>
+              <input type="text" id="cfg-master-password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-mono font-semibold text-navy-900 outline-none focus:border-navy-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Contacto WhatsApp</label>
+              <input type="text" id="cfg-creator-contact" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 outline-none focus:border-navy-900" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm transition">
+                Guardar Definições
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="academic-card rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-serif font-bold text-slate-900">Questões, Níveis e Cotação (20,0 Valores)</h3>
+            <span id="admin-total-points-badge" class="px-3 py-1 rounded-lg text-xs font-mono font-bold bg-navy-900 text-white">
+              Total: 20,0 valores
+            </span>
+          </div>
+          <div id="admin-questions-list" class="space-y-3">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE REVISÃO E AJUSTE MANUAL DE PONTUAÇÃO -->
+  <div id="submission-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-[2px] p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 border border-slate-300 shadow-2xl my-8 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <span id="modal-sub-badge" class="inline-block text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full mb-1">Estado</span>
+          <h3 id="modal-sub-student" class="text-xl font-serif font-bold text-slate-900">Nome do Estudante</h3>
+          <p id="modal-sub-meta" class="text-xs text-slate-500 mt-0.5">Turma: --- • Senha: ---</p>
+        </div>
+        <button onclick="closeSubmissionModal()" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 my-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-slate-600">Classificação Automática: <strong id="modal-sub-autoscore" class="text-navy-900">0,0</strong></div>
+          <div class="text-xs text-slate-500 mt-0.5">Ajuste manual da pontuação final (0,0 a 20,0 valores):</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-slate-700">Nota Final:</label>
+          <input type="number" id="modal-sub-finalscore-input" step="0.05" min="0" max="20" class="w-24 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 font-mono font-bold text-sm outline-none focus:border-navy-900" />
+          <button onclick="saveAdjustedScore()" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+            Guardar Nota
+          </button>
+        </div>
+      </div>
+
+      <div id="modal-sub-answers-list" class="space-y-4 overflow-y-auto pr-2 flex-grow">
+        <!-- Preenchido via JS -->
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="copySubmissionReport()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-copy"></i>
+          <span>Copiar Relatório</span>
+        </button>
+        <button onclick="closeSubmissionModal()" class="px-5 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ INSTITUCIONAL -->
+  <footer class="w-full bg-white border-t border-slate-300 py-5 px-4 text-xs text-slate-600">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>
+        <strong class="text-slate-900">Prof. Osvaldo Pacavira Braga</strong> — Disciplina de Química
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="https://wa.me/244943108386" target="_blank" rel="noopener" class="hover:text-navy-900 flex items-center gap-1.5">
+          <i class="fa-brands fa-whatsapp text-emerald-700"></i>
+          <span>WhatsApp: 943 108 386</span>
+        </a>
+        <a href="mailto:osvaldobraga739@gmail.com" class="hover:text-navy-900 flex items-center gap-1.5">
+          <i class="fa-regular fa-envelope text-navy-800"></i>
+          <span>osvaldobraga739@gmail.com</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- LÓGICA DA APLICAÇÃO + FIREBASE FIRESTORE (COM FALLBACK LOCAL)          -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const STORAGE_KEY = 'quimica_osvaldo_braga_state_v8';
+
+    // =========================================================================
+    // 1. QUESTÕES DE QUÍMICA (20,0 VALORES — MÚLTIPLA ESCOLHA + DIFICULDADE)
+    // =========================================================================
+    // - Q1 a Q5: 1,6 valores cada = 8,0 valores
+    // - Q6 (8 alíneas: a, b, c, d, e, h, i, j): 0,75 valores cada = 6,0 valores
+    // - Q7 (4 alíneas: a, b, c, d): 1,5 valores cada = 6,0 valores
+    // Total = 8,0 + 6,0 + 6,0 = 20,0 valores.
+    const DEFAULT_QUESTIONS = [
+      {
+        id: "q1",
+        order: 1,
+        type: "mcq",
+        difficulty: "Básico",
+        prompt: "O que é o Número de Oxidação (NOX)?",
+        points: 1.6,
+        options: [
+          "A carga elétrica real ou aparente que um átomo apresenta numa espécie química, refletindo o ganho, perda ou partilha de eletrões.",
+          "A massa atómica relativa de um elemento calculada pela média ponderada dos seus isótopos.",
+          "O número de protões no núcleo de um átomo no estado fundamental.",
+          "A concentração molar de uma substância dissolvida em solução aquosa."
+        ],
+        correctOption: 0,
+        expectedAnswer: "A) A carga elétrica real ou aparente que um átomo apresenta numa espécie química, refletindo o ganho, perda ou partilha de eletrões."
+      },
+      {
+        id: "q2",
+        order: 2,
+        type: "mcq",
+        difficulty: "Intermédio",
+        prompt: "Qual a diferença entre a Oxidação e a Redução?",
+        points: 1.6,
+        options: [
+          "Na oxidação ocorre ganho de protões; na redução ocorre perda de neutrões.",
+          "Na oxidação há perda de eletrões (aumento do NOX); na redução há ganho de eletrões (diminuição do NOX).",
+          "Na oxidação há ganho de eletrões (aumento do NOX); na redução há perda de eletrões (diminuição do NOX).",
+          "Ambas correspondem ao aumento do NOX em reações sem transferência de carga."
+        ],
+        correctOption: 1,
+        expectedAnswer: "B) Na oxidação há perda de eletrões (aumento do NOX); na redução há ganho de eletrões (diminuição do NOX)."
+      },
+      {
+        id: "q3",
+        order: 3,
+        type: "mcq",
+        difficulty: "Intermédio",
+        prompt: "O que diferencia um agente oxidante de um agente redutor?",
+        points: 1.6,
+        options: [
+          "O agente oxidante sofre oxidação e o agente redutor sofre redução.",
+          "O agente oxidante provoca a redução de outra espécie e o agente redutor provoca a oxidação de outra espécie.",
+          "O agente oxidante provoca a oxidação de outra espécie (sofrendo redução) e o agente redutor provoca a redução de outra espécie (sofrendo oxidação).",
+          "Ambos apenas catalisam a reação sem alterar o NOX das espécies envolvidas."
+        ],
+        correctOption: 2,
+        expectedAnswer: "C) O agente oxidante provoca a oxidação de outra espécie (sofrendo redução) e o agente redutor provoca a redução de outra espécie (sofrendo oxidação)."
+      },
+      {
+        id: "q4",
+        order: 4,
+        type: "mcq",
+        difficulty: "Básico",
+        prompt: "Qual é o NOX dos elementos pertencentes ao primeiro e segundo grupo?",
+        points: 1.6,
+        options: [
+          "1.º grupo: -1; 2.º grupo: -2.",
+          "1.º grupo: +1 (metais alcalinos); 2.º grupo: +2 (metais alcalino-terrosos).",
+          "1.º grupo: +2; 2.º grupo: +1.",
+          "1.º grupo: 0; 2.º grupo: +3."
+        ],
+        correctOption: 1,
+        expectedAnswer: "B) 1.º grupo: +1 (metais alcalinos); 2.º grupo: +2 (metais alcalino-terrosos)."
+      },
+      {
+        id: "q5",
+        order: 5,
+        type: "mcq",
+        difficulty: "Básico",
+        prompt: "O que é a Química?",
+        points: 1.6,
+        options: [
+          "A ciência que estuda exclusivamente o movimento dos astros e a gravitação.",
+          "A ciência natural que estuda a composição, estrutura, propriedades da matéria, suas transformações e variações energéticas.",
+          "O estudo restrito às formações tectónicas e rochas sedimentares.",
+          "A técnica de medição de massas sem análise das substâncias."
+        ],
+        correctOption: 1,
+        expectedAnswer: "B) A ciência natural que estuda a composição, estrutura, propriedades da matéria, suas transformações e variações energéticas."
+      },
+      {
+        id: "q6",
+        order: 6,
+        type: "subitems_mcq",
+        difficulty: "Intermédio",
+        prompt: "Atividade de NOX: Indique o NOX de cada um dos elementos na formação das seguintes substâncias (alíneas a–e e alíneas adicionadas h. NaNO₃, i. CaCO₃ e j. AgCl — 6,0 valores, 0,75 valores por alínea):",
+        points: 6.0,
+        expectedAnswer: "a) A: K=+1, Br=+5, O=-2 | b) B: Ca=+2, S=+6, O=-2 | c) A: H=+1, Si=+4, F=-1 | d) C: H=+1, P=+3, O=-2 | e) A: Na=+1, C=+4, O=-2 | h) A: Na=+1, N=+5, O=-2 | i) B: Ca=+2, C=+4, O=-2 | j) A: Ag=+1, Cl=-1.",
+        subItems: [
+          {
+            key: "a",
+            label: "a) KBrO₃",
+            difficulty: "Intermédio",
+            points: 0.75,
+            options: [
+              "K = +1, Br = +5, O = -2",
+              "K = +1, Br = +3, O = -2",
+              "K = +2, Br = +4, O = -2",
+              "K = +1, Br = -5, O = +2"
+            ],
+            correctOption: 0,
+            expectedAnswer: "A) K = +1, Br = +5, O = -2"
+          },
+          {
+            key: "b",
+            label: "b) CaSO₄",
+            difficulty: "Intermédio",
+            points: 0.75,
+            options: [
+              "Ca = +1, S = +6, O = -2",
+              "Ca = +2, S = +6, O = -2",
+              "Ca = +2, S = +4, O = -2",
+              "Ca = +2, S = -6, O = +2"
+            ],
+            correctOption: 1,
+            expectedAnswer: "B) Ca = +2, S = +6, O = -2"
+          },
+          {
+            key: "c",
+            label: "c) H₂SiF₆",
+            difficulty: "Avançado",
+            points: 0.75,
+            options: [
+              "H = +1, Si = +4, F = -1",
+              "H = +1, Si = +6, F = -1",
+              "H = -1, Si = +4, F = +1",
+              "H = +2, Si = +2, F = -1"
+            ],
+            correctOption: 0,
+            expectedAnswer: "A) H = +1, Si = +4, F = -1"
+          },
+          {
+            key: "d",
+            label: "d) H₃PO₃",
+            difficulty: "Avançado",
+            points: 0.75,
+            options: [
+              "H = +1, P = +5, O = -2",
+              "H = +1, P = +1, O = -2",
+              "H = +1, P = +3, O = -2",
+              "H = +3, P = +3, O = -2"
+            ],
+            correctOption: 2,
+            expectedAnswer: "C) H = +1, P = +3, O = -2"
+          },
+          {
+            key: "e",
+            label: "e) Na₂CO₃",
+            difficulty: "Intermédio",
+            points: 0.75,
+            options: [
+              "Na = +1, C = +4, O = -2",
+              "Na = +2, C = +2, O = -2",
+              "Na = +1, C = +2, O = -2",
+              "Na = +1, C = +6, O = -2"
+            ],
+            correctOption: 0,
+            expectedAnswer: "A) Na = +1, C = +4, O = -2"
+          },
+          {
+            key: "h",
+            label: "h) NaNO₃ (Adicionada)",
+            difficulty: "Intermédio",
+            points: 0.75,
+            options: [
+              "Na = +1, N = +5, O = -2",
+              "Na = +1, N = +3, O = -2",
+              "Na = +2, N = +4, O = -2",
+              "Na = +1, N = -5, O = -2"
+            ],
+            correctOption: 0,
+            expectedAnswer: "A) Na = +1, N = +5, O = -2"
+          },
+          {
+            key: "i",
+            label: "i) CaCO₃ (Adicionada)",
+            difficulty: "Intermédio",
+            points: 0.75,
+            options: [
+              "Ca = +1, C = +4, O = -2",
+              "Ca = +2, C = +4, O = -2",
+              "Ca = +2, C = +2, O = -2",
+              "Ca = +2, C = +6, O = -2"
+            ],
+            correctOption: 1,
+            expectedAnswer: "B) Ca = +2, C = +4, O = -2"
+          },
+          {
+            key: "j",
+            label: "j) AgCl (Adicionada)",
+            difficulty: "Intermédio",
+            points: 0.75,
+            options: [
+              "Ag = +1, Cl = -1",
+              "Ag = +2, Cl = -2",
+              "Ag = +1, Cl = +1",
+              "Ag = 0, Cl = 0"
+            ],
+            correctOption: 0,
+            expectedAnswer: "A) Ag = +1, Cl = -1"
+          }
+        ]
+      },
+      {
+        id: "q7",
+        order: 7,
+        type: "subitems_mcq",
+        difficulty: "Avançado",
+        prompt: "Calcule o NOX e verifique qual substância sofreu oxidação e qual sofreu redução (alíneas a–b e alíneas adicionadas c) KMnO₄ + HCl → KCl + MnCl₂ + H₂O + Cl₂ e d) H₂S + HNO₃ → H₂SO₄ + NO₂ + H₂O — 6,0 valores, 1,5 valores por alínea):",
+        points: 6.0,
+        expectedAnswer: "a) A: Zn (0 -> +2) oxidação; HCl/H+ (+1 -> 0) redução; Cl (-1). | b) B: CO/C (+2 -> +4) oxidação; Fe2O3/Fe (+3 -> 0) redução; O (-2). | c) A: HCl/Cl (-1 -> 0) oxidação; KMnO4/Mn (+7 -> +2) redução. | d) B: H2S/S (-2 -> +6) oxidação; HNO3/N (+5 -> +4) redução.",
+        subItems: [
+          {
+            key: "a",
+            label: "a) Zn + HCl → H₂ + ZnCl₂",
+            difficulty: "Avançado",
+            points: 1.5,
+            options: [
+              "NOX: Zn (0 → +2), H (+1 → 0), Cl (-1 → -1). Oxidação: Zn; Redução: HCl (H⁺).",
+              "NOX: Zn (+2 → 0), H (0 → +1), Cl (-1 → -1). Oxidação: HCl; Redução: Zn.",
+              "NOX: Zn (0 → +1), H (+1 → 0), Cl (-1 → -1). Oxidação: ZnCl₂; Redução: Zn.",
+              "Sem variação de NOX na reação."
+            ],
+            correctOption: 0,
+            expectedAnswer: "A) NOX: Zn (0 → +2), H (+1 → 0), Cl (-1 → -1). Oxidação: Zn; Redução: HCl (H⁺)."
+          },
+          {
+            key: "b",
+            label: "b) Fe₂O₃ + CO → CO₂ + Fe",
+            difficulty: "Avançado",
+            points: 1.5,
+            options: [
+              "NOX: Fe (0 → +3), C (+4 → +2), O (-2 → -2). Oxidação: Fe₂O₃; Redução: CO.",
+              "NOX: Fe (+3 → 0), C (+2 → +4), O (-2 → -2). Oxidação: CO (C); Redução: Fe₂O₃ (Fe).",
+              "NOX: Fe (+2 → 0), C (+2 → +4), O (-2 → -2). Oxidação: Fe₂O₃; Redução: CO₂.",
+              "NOX: Fe (+3 → +2), C (+2 → +3), O (-2 → -2). Oxidação: Fe; Redução: C."
+            ],
+            correctOption: 1,
+            expectedAnswer: "B) NOX: Fe (+3 → 0), C (+2 → +4), O (-2 → -2). Oxidação: CO (C); Redução: Fe₂O₃ (Fe)."
+          },
+          {
+            key: "c",
+            label: "c) KMnO₄ + HCl → KCl + MnCl₂ + H₂O + Cl₂ (Adicionada)",
+            difficulty: "Avançado",
+            points: 1.5,
+            options: [
+              "NOX: Mn (+7 → +2), Cl (-1 → -1 e 0), K (+1), H (+1), O (-2). Oxidação: HCl (Cl⁻¹ → Cl⁰); Redução: KMnO₄ (Mn⁺⁷ → Mn⁺²).",
+              "NOX: Mn (+2 → +7), Cl (0 → -1), K (+1), H (+1), O (-2). Oxidação: KMnO₄; Redução: HCl.",
+              "NOX: Mn (+6 → +2), Cl (-1 → +1), K (+1), H (+1), O (-2). Oxidação: KCl; Redução: MnCl₂.",
+              "NOX: Mn (+7 → +4), Cl (-1 → -2), K (+1), H (+1), O (-2). Oxidação: H₂O; Redução: KMnO₄."
+            ],
+            correctOption: 0,
+            expectedAnswer: "A) NOX: Mn (+7 → +2), Cl (-1 → -1 e 0), K (+1), H (+1), O (-2). Oxidação: HCl (Cl⁻¹ → Cl⁰); Redução: KMnO₄ (Mn⁺⁷ → Mn⁺²)."
+          },
+          {
+            key: "d",
+            label: "d) H₂S + HNO₃ → H₂SO₄ + NO₂ + H₂O (Adicionada)",
+            difficulty: "Avançado",
+            points: 1.5,
+            options: [
+              "NOX: S (+6 → -2), N (+4 → +5), H (+1), O (-2). Oxidação: HNO₃; Redução: H₂S.",
+              "NOX: S (-2 → +6), N (+5 → +4), H (+1), O (-2). Oxidação: H₂S (S⁻² → S⁺⁶); Redução: HNO₃ (N⁺⁵ → N⁺⁴).",
+              "NOX: S (-2 → +4), N (+5 → +2), H (+1), O (-2). Oxidação: H₂SO₄; Redução: NO₂.",
+              "NOX: S (0 → +6), N (+3 → +4), H (+1), O (-2). Oxidação: H₂O; Redução: HNO₃."
+            ],
+            correctOption: 1,
+            expectedAnswer: "B) NOX: S (-2 → +6), N (+5 → +4), H (+1), O (-2). Oxidação: H₂S (S⁻² → S⁺⁶); Redução: HNO₃ (N⁺⁵ → N⁺⁴)."
+          }
+        ]
+      }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      examTitle: "Avaliação Oficial de Química",
+      durationMinutes: 45,
+      masterPassword: "ADMIN123",
+      creatorContact: "943 108 386",
+      creatorEmail: "osvaldobraga739@gmail.com",
+      professorName: "Osvaldo Pacavira Braga",
+      examVersion: "v8_added_subitems_20valores"
+    };
+
+    // Sem senhas de teste pré-configuradas: o criador cria as senhas no Painel do Criador
+    const DEFAULT_CODES = [];
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL
+    // =========================================================================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'quimica-osvaldo-braga-v8';
+
+    let state = {
+      settings: { ...DEFAULT_SETTINGS },
+      questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
+      accessCodes: JSON.parse(JSON.stringify(DEFAULT_CODES)),
+      submissions: [],
+      activeStudent: null,
+      lastSubmission: null,
+      examInProgress: false,
+      examSubmitted: false,
+      timerInterval: null,
+      secondsRemaining: 2700,
+      selectedSubmissionId: null
+    };
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          settings: state.settings,
+          questions: state.questions,
+          accessCodes: state.accessCodes,
+          submissions: state.submissions
+        }));
+      } catch (e) {
+        console.error("Erro ao guardar no localStorage:", e);
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed.settings && parsed.settings.examVersion === "v8_added_subitems_20valores") {
+          state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+          state.questions = Array.isArray(parsed.questions) && parsed.questions.length > 0 ? parsed.questions : JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+          state.accessCodes = Array.isArray(parsed.accessCodes) ? parsed.accessCodes : [];
+          state.submissions = Array.isArray(parsed.submissions) ? parsed.submissions : [];
+          return true;
+        }
+      } catch (e) {
+        console.error("Erro ao ler localStorage:", e);
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 3. INICIALIZAÇÃO DO FIREBASE + FALLBACK LOCAL
+    // =========================================================================
+    async function initApp() {
+      const syncDot = document.getElementById('sync-dot');
+      const syncText = document.getElementById('sync-text');
+
+      loadLocalState();
+      renderAllUI();
+
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          throw new Error("Configuração Firebase indisponível.");
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        syncDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        syncText.textContent = "Sincronizado";
+
+        await seedInitialDataIfNeeded();
+        setupRealtimeListeners();
+      } catch (err) {
+        console.warn("A operar em modo local:", err.message || err);
+        syncDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        syncText.textContent = "Modo Local";
+        saveLocalState();
+      }
+    }
+
+    async function seedInitialDataIfNeeded() {
+      if (!currentUser || !db) return;
+
+      const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main');
+      const settingsSnap = await getDoc(settingsRef);
+
+      if (!settingsSnap.exists() || settingsSnap.data().examVersion !== "v8_added_subitems_20valores") {
+        await setDoc(settingsRef, { ...DEFAULT_SETTINGS }, { merge: true });
+
+        for (const q of DEFAULT_QUESTIONS) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'questions', q.id), q);
+        }
+      }
+    }
+
+    function setupRealtimeListeners() {
+      if (!currentUser || !db) return;
+
+      const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main');
+      onSnapshot(settingsRef, (snap) => {
+        if (snap.exists()) {
+          state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+          updatePublicSettingsUI();
+          populateSettingsForm();
+          saveLocalState();
+        }
+      }, (err) => console.error(err));
+
+      const questionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'questions');
+      onSnapshot(questionsCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach(docSnap => list.push(docSnap.data()));
+        list.sort((a, b) => (a.order || 0) - (b.order || 0));
+        if (list.length > 0) {
+          state.questions = list;
+        }
+        updatePublicSettingsUI();
+        renderAdminQuestionsList();
+        saveLocalState();
+      }, (err) => console.error(err));
+
+      const codesCol = collection(db, 'artifacts', appId, 'public', 'data', 'access_codes');
+      onSnapshot(codesCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach(docSnap => list.push(docSnap.data()));
+        list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        state.accessCodes = list;
+        renderAdminCodesTable();
+        updateAdminStats();
+        saveLocalState();
+      }, (err) => console.error(err));
+
+      const subsCol = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+      onSnapshot(subsCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach(docSnap => list.push(docSnap.data()));
+        list.sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""));
+        state.submissions = list;
+        renderAdminSubmissionsList();
+        updateAdminStats();
+        saveLocalState();
+      }, (err) => console.error(err));
+    }
+
+    function renderAllUI() {
+      updatePublicSettingsUI();
+      populateSettingsForm();
+      renderAdminQuestionsList();
+      renderAdminCodesTable();
+      renderAdminSubmissionsList();
+      updateAdminStats();
+    }
+
+    // =========================================================================
+    // 4. NAVEGAÇÃO, MODAIS E ETIQUETAS DE DIFICULDADE
+    // =========================================================================
+    window.showView = function(viewId) {
+      const views = [
+        'view-student-login',
+        'view-exam-rules',
+        'view-active-exam',
+        'view-exam-result',
+        'view-admin-login',
+        'view-admin-dashboard'
+      ];
+      views.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById(viewId);
+      if (target) target.classList.remove('hidden');
+
+      const btnAdmin = document.getElementById('btn-open-admin-login');
+      const btnHome = document.getElementById('btn-back-home');
+
+      if (viewId === 'view-active-exam') {
+        btnAdmin.classList.add('hidden');
+        btnHome.classList.add('hidden');
+      } else if (viewId === 'view-admin-login' || viewId === 'view-admin-dashboard') {
+        btnAdmin.classList.add('hidden');
+        btnHome.classList.remove('hidden');
+      } else {
+        btnAdmin.classList.remove('hidden');
+        btnHome.classList.add('hidden');
+      }
+    };
+
+    window.exitAdminToHome = function() {
+      document.getElementById('admin-master-input').value = '';
+      showView('view-student-login');
+    };
+
+    function getDifficultyBadge(level) {
+      const normalized = level || 'Intermédio';
+      if (normalized === 'Básico') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-signal text-[10px]"></i>Básico</span>`;
+      }
+      if (normalized === 'Avançado') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-signal text-[10px]"></i>Avançado</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200"><i class="fa-solid fa-signal text-[10px]"></i>Intermédio</span>`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = {
+        info: 'bg-white border-navy-800 text-slate-900',
+        success: 'bg-emerald-50 border-emerald-600 text-emerald-950',
+        warning: 'bg-amber-50 border-amber-600 text-amber-950',
+        danger: 'bg-red-50 border-red-600 text-red-950'
+      };
+      const icons = {
+        info: 'fa-circle-info text-navy-900',
+        success: 'fa-circle-check text-emerald-700',
+        warning: 'fa-triangle-exclamation text-amber-600',
+        danger: 'fa-circle-exclamation text-red-600'
+      };
+
+      toast.className = `pointer-events-auto p-3.5 rounded-xl border-l-4 border shadow-lg flex items-start gap-3 text-xs sm:text-sm transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-base"></i>
+        <div class="flex-1 leading-snug font-medium">${message}</div>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function openConfirmModal({ title, message, okText = 'Confirmar', isDanger = false }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        const titleEl = document.getElementById('confirm-title');
+        const msgEl = document.getElementById('confirm-message');
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+        const iconBox = document.getElementById('confirm-icon-box');
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        okBtn.textContent = okText;
+
+        if (isDanger) {
+          okBtn.className = "px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold shadow-sm transition";
+          iconBox.className = "w-10 h-10 rounded-xl bg-red-100 text-red-700 flex items-center justify-center text-lg";
+        } else {
+          okBtn.className = "px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition";
+          iconBox.className = "w-10 h-10 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center text-lg";
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    function updatePublicSettingsUI() {
+      document.getElementById('exam-public-title').textContent = state.settings.examTitle || "Avaliação Oficial de Química";
+      document.getElementById('rules-question-count').textContent = `${state.questions.length} Questões`;
+      document.getElementById('rules-duration').textContent = `${state.settings.durationMinutes} Minutos`;
+
+      const totalPts = state.questions.reduce((acc, q) => acc + Number(q.points || 0), 0);
+      document.getElementById('rules-total-points').textContent = `${totalPts.toFixed(1).replace('.', ',')} valores`;
+    }
+
+    // =========================================================================
+    // 5. VALIDAÇÃO EXCLUSIVA POR SENHA INDIVIDUAL E BLOQUEIO DE USO ÚNICO
+    // =========================================================================
+    document.getElementById('student-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawCode = document.getElementById('student-passcode-input').value.trim().toUpperCase();
+      const errorBox = document.getElementById('student-login-error');
+      const errorMsg = document.getElementById('student-login-error-msg');
+
+      errorBox.classList.add('hidden');
+      if (!rawCode) {
+        errorMsg.textContent = "Por favor, introduza a sua senha individual.";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      let codeRecord = state.accessCodes.find(c => c.code.toUpperCase() === rawCode);
+
+      if (!codeRecord && currentUser && db) {
+        try {
+          const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', rawCode));
+          if (snap.exists()) {
+            codeRecord = snap.data();
+          }
+        } catch (err) {
+          console.error("Erro ao consultar senha:", err);
+        }
+      }
+
+      if (!codeRecord) {
+        errorMsg.textContent = "Senha individual não encontrada. Verifique com o Prof. Osvaldo Pacavira Braga.";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (codeRecord.status === 'used') {
+        errorMsg.textContent = `A senha "${rawCode}" já foi utilizada e encontra-se bloqueada.`;
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (codeRecord.status === 'in_progress') {
+        errorMsg.textContent = `A senha "${rawCode}" já foi ativada numa sessão anterior e encontra-se bloqueada.`;
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      // Associa automaticamente o nome e turma cadastrados para essa senha individual
+      state.activeStudent = {
+        code: codeRecord.code,
+        studentName: codeRecord.studentName || `Estudante (${codeRecord.code})`,
+        classInfo: codeRecord.classInfo || "Turma não indicada"
+      };
+
+      document.getElementById('rules-student-name').textContent = state.activeStudent.studentName;
+      document.getElementById('rules-student-class').textContent = state.activeStudent.classInfo;
+      document.getElementById('rules-student-code').textContent = state.activeStudent.code;
+      updatePublicSettingsUI();
+      showView('view-exam-rules');
+    });
+
+    window.cancelRulesAndReturn = function() {
+      state.activeStudent = null;
+      document.getElementById('student-passcode-input').value = '';
+      showView('view-student-login');
+    };
+
+    // =========================================================================
+    // 6. INÍCIO DA PROVA, ANTI-SAÍDA DE PÁGINA E BLOQUEIO DE CAPTURA
+    // =========================================================================
+    window.startMonitoredExam = async function() {
+      if (!state.activeStudent) return;
+
+      // Bloqueia imediatamente a senha ao iniciar a avaliação
+      try {
+        if (currentUser && db) {
+          const codeRef = doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', state.activeStudent.code);
+          await updateDoc(codeRef, {
+            status: 'in_progress',
+            startedAt: new Date().toISOString()
+          });
+        }
+        const idx = state.accessCodes.findIndex(c => c.code === state.activeStudent.code);
+        if (idx !== -1) {
+          state.accessCodes[idx].status = 'in_progress';
+        }
+        saveLocalState();
+        renderAdminCodesTable();
+        updateAdminStats();
+      } catch (err) {
+        console.error(err);
+      }
+
+      state.examInProgress = true;
+      state.examSubmitted = false;
+      state.secondsRemaining = (Number(state.settings.durationMinutes) || 45) * 60;
+
+      document.getElementById('active-student-name').textContent = state.activeStudent.studentName;
+      document.getElementById('active-student-class').textContent = state.activeStudent.classInfo;
+      document.getElementById('active-student-code').textContent = state.activeStudent.code;
+
+      renderExamQuestionsForStudent();
+      updateExamProgressCounter();
+      showView('view-active-exam');
+
+      startExamTimer();
+      activateMonitoringListeners();
+
+      showToast("Avaliação iniciada. Não saia desta página.", "warning");
+    };
+
+    function renderExamQuestionsForStudent() {
+      const container = document.getElementById('exam-questions-container');
+      container.innerHTML = '';
+
+      state.questions.forEach((q, index) => {
+        const qNum = index + 1;
+        const card = document.createElement('div');
+        card.className = "academic-card rounded-2xl p-5 sm:p-7 transition";
+
+        let bodyHTML = '';
+
+        if (q.type === 'subitems_mcq' && Array.isArray(q.subItems)) {
+          bodyHTML = `<div class="space-y-4 mt-4">` + q.subItems.map(sub => {
+            const opts = Array.isArray(sub.options) ? sub.options : [];
+            return `
+              <div class="academic-subcard rounded-xl p-4 transition">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono font-bold text-sm sm:text-base text-navy-900">${escapeHTML(sub.label)}</span>
+                    ${getDifficultyBadge(sub.difficulty || q.difficulty)}
+                  </div>
+                  <span class="text-[11px] font-mono font-semibold text-slate-600 bg-white px-2.5 py-0.5 rounded border border-slate-300">
+                    ${Number(sub.points).toFixed(2).replace('.', ',')} val.
+                  </span>
+                </div>
+                <div class="space-y-2">
+                  ${opts.map((opt, optIdx) => `
+                    <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-300 hover:border-navy-800 cursor-pointer transition">
+                      <input
+                        type="radio"
+                        name="answer_${q.id}_${sub.key}"
+                        value="${optIdx}"
+                        onchange="updateExamProgressCounter()"
+                        class="mt-0.5 w-4 h-4 text-navy-900 border-slate-400 focus:ring-navy-900 shrink-0"
+                      />
+                      <span class="w-6 h-6 rounded-md bg-navy-900 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">${LETTERS[optIdx] || optIdx + 1}</span>
+                      <span class="text-xs sm:text-sm text-slate-800 font-medium leading-snug">${escapeHTML(opt)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('') + `</div>`;
+        } else {
+          const opts = Array.isArray(q.options) ? q.options : [];
+          bodyHTML = `<div class="space-y-2.5 mt-4">` + opts.map((opt, optIdx) => `
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-300 hover:bg-white hover:border-navy-800 cursor-pointer transition">
+              <input
+                type="radio"
+                name="answer_${q.id}"
+                value="${optIdx}"
+                onchange="updateExamProgressCounter()"
+                class="mt-0.5 w-4 h-4 text-navy-900 border-slate-400 focus:ring-navy-900 shrink-0"
+              />
+              <span class="w-7 h-7 rounded-md bg-navy-900 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">${LETTERS[optIdx] || optIdx + 1}</span>
+              <span class="text-sm text-slate-800 font-medium leading-snug">${escapeHTML(opt)}</span>
+            </label>
+          `).join('') + `</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-navy-900 text-white font-mono font-bold text-xs">
+                Questão ${qNum}
+              </span>
+              ${getDifficultyBadge(q.difficulty)}
+            </div>
+            <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+              ${Number(q.points).toFixed(1).replace('.', ',')} valores
+            </span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-3 leading-snug">
+            ${escapeHTML(q.prompt)}
+          </h3>
+          ${bodyHTML}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.updateExamProgressCounter = function() {
+      let answered = 0;
+      state.questions.forEach(q => {
+        if (q.type === 'subitems_mcq' && Array.isArray(q.subItems)) {
+          const allSubs = q.subItems.every(sub => Boolean(document.querySelector(`input[name="answer_${q.id}_${sub.key}"]:checked`)));
+          if (allSubs) answered++;
+        } else {
+          if (document.querySelector(`input[name="answer_${q.id}"]:checked`)) answered++;
+        }
+      });
+      document.getElementById('active-progress-text').textContent = `${answered} / ${state.questions.length} questões`;
+    };
+
+    function startExamTimer() {
+      clearInterval(state.timerInterval);
+      updateTimerDisplay();
+
+      state.timerInterval = setInterval(() => {
+        if (!state.examInProgress || state.examSubmitted) {
+          clearInterval(state.timerInterval);
+          return;
+        }
+        state.secondsRemaining--;
+        updateTimerDisplay();
+
+        if (state.secondsRemaining <= 0) {
+          clearInterval(state.timerInterval);
+          finalizeAndSubmitExam('timeout');
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, state.secondsRemaining) / 60);
+      const secs = Math.max(0, state.secondsRemaining) % 60;
+      const display = document.getElementById('exam-timer-display');
+      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (state.secondsRemaining <= 60) {
+        display.classList.add('text-red-700');
+      } else {
+        display.classList.remove('text-red-700');
+      }
+    }
+
+    // Monitoramento contínuo de saída da página (visibilitychange + blur)
+    function handleVisibilityViolation() {
+      if (state.examInProgress && !state.examSubmitted && document.hidden) {
+        finalizeAndSubmitExam('violation_exit');
+      }
+    }
+
+    function handleWindowBlurViolation() {
+      if (!state.examInProgress || state.examSubmitted) return;
+      setTimeout(() => {
+        if (state.examInProgress && !state.examSubmitted && (!document.hasFocus() || document.hidden)) {
+          finalizeAndSubmitExam('violation_exit');
+        }
+      }, 100);
+    }
+
+    function handleBeforeUnloadViolation(e) {
+      if (state.examInProgress && !state.examSubmitted) {
+        finalizeAndSubmitExam('violation_exit');
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    }
+
+    function handlePageHideViolation() {
+      if (state.examInProgress && !state.examSubmitted) {
+        finalizeAndSubmitExam('violation_exit');
+      }
+    }
+
+    // Bloqueio de tentativa de captura de ecrã e atalhos sensíveis
+    function triggerCaptureShield() {
+      if (!state.examInProgress || state.examSubmitted) return;
+      document.body.classList.add('screen-shield-active');
+      const alertBox = document.getElementById('screen-capture-alert');
+      if (alertBox) alertBox.classList.remove('hidden');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText('').catch(() => {});
+      }
+
+      setTimeout(() => {
+        document.body.classList.remove('screen-shield-active');
+      }, 1500);
+    }
+
+    function handleExamKeyDown(e) {
+      if (!state.examInProgress || state.examSubmitted) return;
+      const key = (e.key || '').toLowerCase();
+      const isPrintScreen = e.key === 'PrintScreen' || e.keyCode === 44 || key === 'printscreen';
+      const isBlockedShortcut =
+        isPrintScreen ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && ['s', 'i', 'j', 'c'].includes(key)) ||
+        ((e.ctrlKey || e.metaKey) && ['p', 's', 'u', 'c'].includes(key));
+
+      if (isBlockedShortcut) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerCaptureShield();
+        return false;
+      }
+    }
+
+    function handleExamKeyUp(e) {
+      if (!state.examInProgress || state.examSubmitted) return;
+      if (e.key === 'PrintScreen' || e.keyCode === 44) {
+        e.preventDefault();
+        triggerCaptureShield();
+      }
+    }
+
+    function handleBlockedEvent(e) {
+      if (state.examInProgress && !state.examSubmitted) {
+        e.preventDefault();
+        triggerCaptureShield();
+      }
+    }
+
+    function activateMonitoringListeners() {
+      document.addEventListener('visibilitychange', handleVisibilityViolation);
+      window.addEventListener('blur', handleWindowBlurViolation);
+      window.addEventListener('beforeunload', handleBeforeUnloadViolation);
+      window.addEventListener('pagehide', handlePageHideViolation);
+      document.addEventListener('keydown', handleExamKeyDown, true);
+      document.addEventListener('keyup', handleExamKeyUp, true);
+      document.addEventListener('contextmenu', handleBlockedEvent, true);
+      document.addEventListener('copy', handleBlockedEvent, true);
+      document.addEventListener('cut', handleBlockedEvent, true);
+    }
+
+    function deactivateMonitoringListeners() {
+      document.removeEventListener('visibilitychange', handleVisibilityViolation);
+      window.removeEventListener('blur', handleWindowBlurViolation);
+      window.removeEventListener('beforeunload', handleBeforeUnloadViolation);
+      window.removeEventListener('pagehide', handlePageHideViolation);
+      document.removeEventListener('keydown', handleExamKeyDown, true);
+      document.removeEventListener('keyup', handleExamKeyUp, true);
+      document.removeEventListener('contextmenu', handleBlockedEvent, true);
+      document.removeEventListener('copy', handleBlockedEvent, true);
+      document.removeEventListener('cut', handleBlockedEvent, true);
+      document.body.classList.remove('screen-shield-active');
+      const alertBox = document.getElementById('screen-capture-alert');
+      if (alertBox) alertBox.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. CÁLCULO DA NOTA (SOBRE 20,0 VALORES) E REGISTO DO ENVIO
+    // =========================================================================
+    window.confirmManualSubmit = async function() {
+      const confirmed = await openConfirmModal({
+        title: "Submeter Avaliação?",
+        message: "Após a submissão, as respostas não poderão ser alteradas e a sua senha será bloqueada. Deseja prosseguir?",
+        okText: "Sim, Submeter",
+        isDanger: false
+      });
+
+      if (confirmed) {
+        finalizeAndSubmitExam('completed_normal');
+      }
+    };
+
+    function evaluateStudentAnswers() {
+      let autoTotalScore = 0;
+      let maxTotalScore = 0;
+      let answeredCount = 0;
+      const detailedAnswers = [];
+      const difficultyStats = {
+        'Básico': { earned: 0, max: 0 },
+        'Intermédio': { earned: 0, max: 0 },
+        'Avançado': { earned: 0, max: 0 }
+      };
+
+      state.questions.forEach((q, idx) => {
+        const qPoints = Number(q.points) || 0;
+        maxTotalScore += qPoints;
+
+        if (q.type === 'subitems_mcq' && Array.isArray(q.subItems)) {
+          let questionEarned = 0;
+          let answeredSubs = 0;
+          const formattedLines = [];
+          const expectedLines = [];
+
+          q.subItems.forEach(sub => {
+            const subDiff = sub.difficulty || q.difficulty || 'Intermédio';
+            const subPts = Number(sub.points) || (qPoints / q.subItems.length);
+            if (!difficultyStats[subDiff]) difficultyStats[subDiff] = { earned: 0, max: 0 };
+            difficultyStats[subDiff].max += subPts;
+
+            const checked = document.querySelector(`input[name="answer_${q.id}_${sub.key}"]:checked`);
+            const selectedIdx = checked ? Number(checked.value) : -1;
+            const opts = Array.isArray(sub.options) ? sub.options : [];
+            const correctIdx = Number(sub.correctOption);
+
+            if (selectedIdx !== -1) {
+              answeredSubs++;
+              formattedLines.push(`${sub.label} [${subDiff}] -> ${LETTERS[selectedIdx] || selectedIdx + 1}) ${opts[selectedIdx] || ''}`);
+              if (selectedIdx === correctIdx) {
+                questionEarned += subPts;
+                difficultyStats[subDiff].earned += subPts;
+              }
+            } else {
+              formattedLines.push(`${sub.label} [${subDiff}] -> (Sem resposta)`);
+            }
+
+            expectedLines.push(`${sub.label}: ${sub.expectedAnswer || `${LETTERS[correctIdx] || ''}) ${opts[correctIdx] || ''}`}`);
+          });
+
+          if (answeredSubs === q.subItems.length && q.subItems.length > 0) {
+            answeredCount++;
+          }
+
+          questionEarned = Math.min(qPoints, Number(questionEarned.toFixed(2)));
+          autoTotalScore += questionEarned;
+
+          detailedAnswers.push({
+            questionId: q.id,
+            questionNumber: idx + 1,
+            difficulty: q.difficulty || 'Intermédio',
+            prompt: q.prompt,
+            type: 'subitems_mcq',
+            studentAnswer: formattedLines.join('\n'),
+            expectedAnswer: expectedLines.join('\n'),
+            maxPoints: qPoints,
+            autoPoints: questionEarned
+          });
+        } else {
+          const qDiff = q.difficulty || 'Básico';
+          if (!difficultyStats[qDiff]) difficultyStats[qDiff] = { earned: 0, max: 0 };
+          difficultyStats[qDiff].max += qPoints;
+
+          const checked = document.querySelector(`input[name="answer_${q.id}"]:checked`);
+          const selectedIdx = checked ? Number(checked.value) : -1;
+          const isAnswered = selectedIdx !== -1;
+          if (isAnswered) answeredCount++;
+
+          const opts = Array.isArray(q.options) ? q.options : [];
+          const correctIdx = Number(q.correctOption);
+          const isCorrect = isAnswered && selectedIdx === correctIdx;
+          const earned = isCorrect ? qPoints : 0;
+
+          if (isCorrect) {
+            difficultyStats[qDiff].earned += qPoints;
+          }
+          autoTotalScore += earned;
+
+          const studentText = isAnswered
+            ? `${LETTERS[selectedIdx] || selectedIdx + 1}) ${opts[selectedIdx] || ''}`
+            : "(Sem resposta)";
+          const expectedText = q.expectedAnswer || `${LETTERS[correctIdx] || ''}) ${opts[correctIdx] || ''}`;
+
+          detailedAnswers.push({
+            questionId: q.id,
+            questionNumber: idx + 1,
+            difficulty: qDiff,
+            prompt: q.prompt,
+            type: 'mcq',
+            studentAnswer: studentText,
+            expectedAnswer: expectedText,
+            maxPoints: qPoints,
+            autoPoints: Number(earned.toFixed(2))
+          });
+        }
+      });
+
+      Object.keys(difficultyStats).forEach(k => {
+        difficultyStats[k].earned = Number(difficultyStats[k].earned.toFixed(2));
+        difficultyStats[k].max = Number(difficultyStats[k].max.toFixed(2));
+      });
+
+      return {
+        autoTotalScore: Number(autoTotalScore.toFixed(2)),
+        maxTotalScore: Number(maxTotalScore.toFixed(2)),
+        answeredCount,
+        totalQuestions: state.questions.length,
+        difficultyStats,
+        detailedAnswers
+      };
+    }
+
+    async function finalizeAndSubmitExam(reason = 'completed_normal') {
+      if (state.examSubmitted) return;
+      state.examSubmitted = true;
+      state.examInProgress = false;
+
+      clearInterval(state.timerInterval);
+      deactivateMonitoringListeners();
+
+      const evalResult = evaluateStudentAnswers();
+      const nowISO = new Date().toISOString();
+      const submissionId = `SUB_${state.activeStudent.code}_${Date.now()}`;
+
+      const submissionPayload = {
+        id: submissionId,
+        studentName: state.activeStudent.studentName,
+        classInfo: state.activeStudent.classInfo,
+        accessCode: state.activeStudent.code,
+        status: reason,
+        statusLabel: reason === 'violation_exit' ? 'ENCERRADA POR SAÍDA DA PÁGINA (Violação de Foco)' : (reason === 'timeout' ? 'Tempo Esgotado' : 'Entregue Normalmente'),
+        autoScore: evalResult.autoTotalScore,
+        finalScore: evalResult.autoTotalScore,
+        maxScore: evalResult.maxTotalScore,
+        answeredCount: evalResult.answeredCount,
+        totalQuestions: evalResult.totalQuestions,
+        difficultyStats: evalResult.difficultyStats,
+        answers: evalResult.detailedAnswers,
+        submittedAt: nowISO
+      };
+
+      state.lastSubmission = submissionPayload;
+
+      try {
+        if (currentUser && db) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', submissionId), submissionPayload);
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', state.activeStudent.code), {
+            status: 'used',
+            usedAt: nowISO,
+            submissionId: submissionId
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      state.submissions.unshift(submissionPayload);
+      const codeIdx = state.accessCodes.findIndex(c => c.code === state.activeStudent.code);
+      if (codeIdx !== -1) state.accessCodes[codeIdx].status = 'used';
+      saveLocalState();
+
+      renderStudentResultView(submissionPayload);
+      renderAdminSubmissionsList();
+      renderAdminCodesTable();
+      updateAdminStats();
+      showView('view-exam-result');
+    }
+
+    function renderStudentResultView(sub) {
+      const wrapper = document.getElementById('result-card-wrapper');
+      const iconBox = document.getElementById('result-status-icon');
+      const badge = document.getElementById('result-status-badge');
+      const title = document.getElementById('result-main-title');
+      const subtitle = document.getElementById('result-subtitle');
+
+      if (sub.status === 'violation_exit') {
+        wrapper.className = "academic-card rounded-2xl p-6 sm:p-8 border-t-4 border-t-red-600";
+        iconBox.className = "inline-flex items-center justify-center w-14 h-14 rounded-full bg-red-100 text-red-700 text-2xl mb-3";
+        iconBox.innerHTML = `<i class="fa-solid fa-ban"></i>`;
+        badge.className = "inline-block text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-red-100 text-red-800 font-bold";
+        badge.textContent = "ENCERRADA POR SAÍDA DA PÁGINA (Violação de Foco)";
+        title.textContent = "Avaliação Encerrada por Saída da Página";
+        subtitle.innerHTML = "Foi detetada saída da página durante a avaliação. Os valores respondidos até ao momento foram calculados e registados como <strong>ENCERRADA POR SAÍDA DA PÁGINA (Violação de Foco)</strong> para o <strong>Prof. Osvaldo Pacavira Braga</strong>.";
+      } else if (sub.status === 'timeout') {
+        wrapper.className = "academic-card rounded-2xl p-6 sm:p-8 border-t-4 border-t-amber-600";
+        iconBox.className = "inline-flex items-center justify-center w-14 h-14 rounded-full bg-amber-100 text-amber-700 text-2xl mb-3";
+        iconBox.innerHTML = `<i class="fa-solid fa-hourglass-end"></i>`;
+        badge.className = "inline-block text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-amber-100 text-amber-800 font-bold";
+        badge.textContent = "Tempo Esgotado";
+        title.textContent = "Tempo Encerrado — Prova Registada";
+        subtitle.innerHTML = "O tempo limite terminou. As respostas selecionadas foram calculadas e enviadas para o <strong>Prof. Osvaldo Pacavira Braga</strong>.";
+      } else {
+        wrapper.className = "academic-card rounded-2xl p-6 sm:p-8 border-t-4 border-t-emerald-700";
+        iconBox.className = "inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 text-2xl mb-3";
+        iconBox.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+        badge.className = "inline-block text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-emerald-100 text-emerald-800 font-bold";
+        badge.textContent = "Avaliação Submetida";
+        title.textContent = "Comprovativo de Entrega";
+        subtitle.innerHTML = "A sua avaliação foi corrigida automaticamente e registada para o <strong>Prof. Osvaldo Pacavira Braga</strong>.";
+      }
+
+      document.getElementById('res-student-name').textContent = sub.studentName;
+      document.getElementById('res-student-class').textContent = sub.classInfo || '';
+      document.getElementById('res-answered-count').textContent = `${sub.answeredCount} / ${sub.totalQuestions}`;
+      document.getElementById('res-auto-score').textContent = `${Number(sub.autoScore).toFixed(2).replace('.', ',')} / ${Number(sub.maxScore).toFixed(1).replace('.', ',')} val.`;
+      document.getElementById('res-timestamp').textContent = new Date(sub.submittedAt).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      const diffStats = sub.difficultyStats || {
+        'Básico': { earned: 0, max: 4.8 },
+        'Intermédio': { earned: 0, max: 7.7 },
+        'Avançado': { earned: 0, max: 7.5 }
+      };
+
+      document.getElementById('res-difficulty-breakdown').innerHTML = ['Básico', 'Intermédio', 'Avançado'].map(lvl => {
+        const st = diffStats[lvl] || { earned: 0, max: 0 };
+        return `
+          <div class="academic-subcard rounded-xl p-3">
+            <div class="flex items-center justify-between mb-1">
+              ${getDifficultyBadge(lvl)}
+            </div>
+            <div class="text-sm font-mono font-bold text-slate-900 mt-1">
+              ${Number(st.earned).toFixed(2).replace('.', ',')} <span class="text-xs font-normal text-slate-500">/ ${Number(st.max).toFixed(2).replace('.', ',')} val.</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const summaryList = document.getElementById('res-answers-summary');
+      summaryList.innerHTML = (sub.answers || []).map(ans => `
+        <div class="academic-subcard rounded-xl p-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600 mb-1">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-navy-900">Questão ${ans.questionNumber}</span>
+              ${getDifficultyBadge(ans.difficulty)}
+            </div>
+            <span class="font-mono font-semibold text-emerald-700">${Number(ans.autoPoints).toFixed(2).replace('.', ',')} / ${Number(ans.maxPoints).toFixed(1).replace('.', ',')} val.</span>
+          </div>
+          <p class="text-slate-700 whitespace-pre-line">${escapeHTML(ans.studentAnswer)}</p>
+        </div>
+      `).join('');
+    }
+
+    function buildProofMessage(sub) {
+      if (!sub) return "";
+      const statusText = sub.status === 'violation_exit'
+        ? 'ENCERRADA POR SAÍDA DA PÁGINA (Violação de Foco)'
+        : (sub.status === 'timeout' ? 'Tempo Esgotado' : 'Entregue Normalmente');
+
+      let msg = `*COMPROVATIVO — AVALIAÇÃO DE QUÍMICA*\n`;
+      msg += `Docente: Prof. Osvaldo Pacavira Braga\n`;
+      msg += `Estudante: ${sub.studentName} (${sub.classInfo || ''})\n`;
+      msg += `Senha: ${sub.accessCode}\n`;
+      msg += `Estado: ${statusText}\n`;
+      msg += `Classificação: ${Number(sub.autoScore).toFixed(2).replace('.', ',')} / ${Number(sub.maxScore).toFixed(1).replace('.', ',')} valores\n`;
+      msg += `Data/Hora: ${new Date(sub.submittedAt).toLocaleString('pt-PT')}\n\n`;
+      (sub.answers || []).forEach(a => {
+        msg += `*Q${a.questionNumber} [${a.difficulty || ''}]:* ${a.studentAnswer} (${Number(a.autoPoints).toFixed(2).replace('.', ',')} val.)\n`;
+      });
+      return msg;
+    }
+
+    window.sendProofViaWhatsApp = function() {
+      const text = buildProofMessage(state.lastSubmission);
+      const url = `https://wa.me/244943108386?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener');
+    };
+
+    window.sendProofViaEmail = function() {
+      const sub = state.lastSubmission;
+      if (!sub) return;
+      const subject = `Avaliação de Química — ${sub.studentName} (${sub.accessCode})`;
+      const body = buildProofMessage(sub).replace(/\*/g, '');
+      window.location.href = `mailto:osvaldobraga739@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+
+    window.resetToHomeAfterFinish = function() {
+      state.activeStudent = null;
+      state.examInProgress = false;
+      state.examSubmitted = false;
+      document.getElementById('student-passcode-input').value = '';
+      showView('view-student-login');
+    };
+
+    // =========================================================================
+    // 8. PAINEL DO CRIADOR (DOCENTE)
+    // =========================================================================
+    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('admin-master-input').value.trim();
+      const errBox = document.getElementById('admin-login-error');
+
+      if (input === state.settings.masterPassword) {
+        errBox.classList.add('hidden');
+        document.getElementById('admin-master-input').value = '';
+        renderAllUI();
+        showView('view-admin-dashboard');
+        showToast("Acesso concedido ao Painel do Criador.", "success");
+      } else {
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    window.switchAdminTab = function(tabName) {
+      ['results', 'codes', 'questions'].forEach(t => {
+        const panel = document.getElementById(`admin-tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = "flex-1 min-w-[160px] py-2.5 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 bg-navy-900 text-white shadow-sm transition";
+        } else {
+          panel.classList.add('hidden');
+          btn.className = "flex-1 min-w-[160px] py-2.5 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 text-slate-700 hover:bg-white/70 transition";
+        }
+      });
+    };
+
+    function updateAdminStats() {
+      document.getElementById('stat-total-codes').textContent = state.accessCodes.length;
+      document.getElementById('stat-total-submissions').textContent = state.submissions.length;
+      document.getElementById('badge-submissions-count').textContent = state.submissions.length;
+      const violations = state.submissions.filter(s => s.status === 'violation_exit').length;
+      document.getElementById('stat-total-violations').textContent = violations;
+    }
+
+    // --- GERIR SENHAS ---
+    window.fillRandomCode = function() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let randomPart = "";
+      for (let i = 0; i < 4; i++) {
+        randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById('new-student-code').value = `QUIM-${randomPart}`;
+    };
+
+    document.getElementById('create-code-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('new-student-name');
+      const classInput = document.getElementById('new-student-class');
+      const codeInput = document.getElementById('new-student-code');
+
+      const studentName = nameInput.value.trim();
+      const classInfo = classInput.value.trim() || "Turma Geral";
+      let code = codeInput.value.trim().toUpperCase().replace(/\s+/g, '-');
+
+      if (!studentName) return;
+      if (!code) {
+        fillRandomCode();
+        code = codeInput.value.trim().toUpperCase();
+      }
+
+      if (state.accessCodes.some(c => c.code.toUpperCase() === code)) {
+        showToast(`A senha "${code}" já existe.`, "warning");
+        return;
+      }
+
+      const record = {
+        code,
+        studentName,
+        classInfo,
+        status: 'available',
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        if (currentUser && db) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', code), record);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      state.accessCodes.unshift(record);
+      saveLocalState();
+      renderAdminCodesTable();
+      updateAdminStats();
+
+      nameInput.value = '';
+      classInput.value = '';
+      codeInput.value = '';
+      showToast(`Senha ${code} criada para ${studentName}.`, "success");
+    });
+
+    function renderAdminCodesTable() {
+      const tbody = document.getElementById('codes-table-body');
+      if (!tbody) return;
+
+      if (state.accessCodes.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">Nenhuma senha criada.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.accessCodes.map(c => {
+        let badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Disponível</span>`;
+        if (c.status === 'in_progress') {
+          badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Em Curso (Bloqueada)</span>`;
+        } else if (c.status === 'used') {
+          badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-800">Utilizada / Bloqueada</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3 font-semibold text-slate-900">${escapeHTML(c.studentName)}</td>
+            <td class="py-3 px-3 text-slate-600 text-xs">${escapeHTML(c.classInfo || '-')}</td>
+            <td class="py-3 px-3 font-mono text-navy-900 font-bold">${escapeHTML(c.code)}</td>
+            <td class="py-3 px-3">${badge}</td>
+            <td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+              <button onclick="copyInviteText('${escapeAttr(c.studentName)}', '${escapeAttr(c.code)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy-900 border border-slate-300 text-xs font-semibold transition" title="Copiar senha">
+                <i class="fa-solid fa-copy mr-1"></i>Copiar
+              </button>
+              ${c.status !== 'available' ? `
+                <button onclick="resetStudentCode('${escapeAttr(c.code)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold transition" title="Desbloquear/Reativar senha">
+                  <i class="fa-solid fa-rotate-left"></i>
+                </button>
+              ` : ''}
+              <button onclick="deleteStudentCode('${escapeAttr(c.code)}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 text-xs font-semibold transition" title="Eliminar senha">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.copyInviteText = function(studentName, code) {
+      const msg = `Olá, ${studentName}. A sua senha individual de uso único para a ${state.settings.examTitle} (Prof. Osvaldo Pacavira Braga) é: ${code}. Não saia da página durante a prova.`;
+      copyToClipboardFallback(msg);
+      showToast(`Senha ${code} copiada!`, "success");
+    };
+
+    window.resetStudentCode = async function(code) {
+      const ok = await openConfirmModal({
+        title: "Reativar Senha?",
+        message: `Deseja reativar a senha "${code}" para permitir nova utilização?`,
+        okText: "Reativar"
+      });
+      if (!ok) return;
+
+      try {
+        if (currentUser && db) {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', code), { status: 'available' });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      const item = state.accessCodes.find(c => c.code === code);
+      if (item) item.status = 'available';
+      saveLocalState();
+      renderAdminCodesTable();
+      showToast(`Senha ${code} reativada.`, "info");
+    };
+
+    window.deleteStudentCode = async function(code) {
+      const ok = await openConfirmModal({
+        title: "Eliminar Senha?",
+        message: `Confirma a eliminação da senha "${code}"?`,
+        okText: "Eliminar",
+        isDanger: true
+      });
+      if (!ok) return;
+
+      try {
+        if (currentUser && db) {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', code));
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      state.accessCodes = state.accessCodes.filter(c => c.code !== code);
+      saveLocalState();
+      renderAdminCodesTable();
+      updateAdminStats();
+      showToast(`Senha ${code} eliminada.`, "info");
+    };
+
+    // --- ENVIOS, FILTRO POR DIFICULDADE E AJUSTE MANUAL DE NOTA ---
+    window.renderAdminSubmissionsList = function() {
+      const container = document.getElementById('submissions-list-container');
+      const filterEl = document.getElementById('filter-difficulty-select');
+      const statusEl = document.getElementById('filter-status-select');
+      const selectedLevel = filterEl ? filterEl.value : 'ALL';
+      const selectedStatus = statusEl ? statusEl.value : 'ALL';
+      if (!container) return;
+
+      const filteredSubs = state.submissions.filter(sub => {
+        if (selectedStatus !== 'ALL' && sub.status !== selectedStatus) return false;
+        return true;
+      });
+
+      if (filteredSubs.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 bg-slate-50 rounded-xl border border-slate-200">
+            <i class="fa-regular fa-folder-open text-3xl text-slate-400 mb-2"></i>
+            <p class="text-slate-700 text-sm font-bold">Nenhum envio corresponde ao filtro selecionado</p>
+            <p class="text-slate-500 text-xs mt-1">Os envios normais ou encerrados por saída da página aparecerão aqui automaticamente.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredSubs.map(sub => {
+        const isViolation = sub.status === 'violation_exit';
+        const isTimeout = sub.status === 'timeout';
+
+        let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Entregue Normalmente</span>`;
+        let borderClass = "border-slate-300 bg-white hover:border-navy-800";
+
+        if (isViolation) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ENCERRADA POR SAÍDA DA PÁGINA (Violação de Foco)</span>`;
+          borderClass = "border-red-300 bg-red-50/40 hover:border-red-500";
+        } else if (isTimeout) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800"><i class="fa-solid fa-clock mr-1"></i>Tempo Esgotado</span>`;
+        }
+
+        const dateFormatted = new Date(sub.submittedAt).toLocaleString('pt-PT');
+        const displayScore = Number(sub.finalScore ?? sub.autoScore ?? 0).toFixed(2).replace('.', ',');
+        const maxScore = Number(sub.maxScore || 20).toFixed(1).replace('.', ',');
+
+        let levelInfoHTML = '';
+        if (selectedLevel !== 'ALL' && sub.difficultyStats && sub.difficultyStats[selectedLevel]) {
+          const st = sub.difficultyStats[selectedLevel];
+          levelInfoHTML = `
+            <div class="mt-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs">
+              ${getDifficultyBadge(selectedLevel)}
+              <span class="font-mono font-bold text-slate-800">${Number(st.earned).toFixed(2).replace('.', ',')} / ${Number(st.max).toFixed(2).replace('.', ',')} val.</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="border ${borderClass} rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-900 text-base">${escapeHTML(sub.studentName)}</span>
+                <span class="text-xs text-slate-600">(${escapeHTML(sub.classInfo || 'Sem turma')})</span>
+                <span class="text-xs font-mono font-semibold text-navy-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-300">${escapeHTML(sub.accessCode)}</span>
+                ${statusBadge}
+              </div>
+              <div class="text-xs text-slate-500 flex flex-wrap items-center gap-3">
+                <span><i class="fa-regular fa-calendar mr-1"></i>${dateFormatted}</span>
+                <span><i class="fa-solid fa-list-check mr-1"></i>${sub.answeredCount}/${sub.totalQuestions} questões</span>
+              </div>
+              ${levelInfoHTML}
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200">
+              <div class="text-left sm:text-right">
+                <div class="text-[11px] uppercase font-semibold text-slate-500">Pontuação</div>
+                <div class="text-lg font-extrabold text-navy-900 font-mono">${displayScore} <span class="text-xs font-normal text-slate-500">/ ${maxScore} val.</span></div>
+              </div>
+              <button onclick="openSubmissionModal('${escapeAttr(sub.id)}')" class="px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition">
+                Ver / Ajustar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.openSubmissionModal = function(subId) {
+      const sub = state.submissions.find(s => s.id === subId);
+      if (!sub) return;
+      state.selectedSubmissionId = subId;
+
+      const badge = document.getElementById('modal-sub-badge');
+      if (sub.status === 'violation_exit') {
+        badge.className = "inline-block text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full mb-1 bg-red-100 text-red-800 font-bold";
+        badge.textContent = "ENCERRADA POR SAÍDA DA PÁGINA (Violação de Foco)";
+      } else {
+        badge.className = "inline-block text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full mb-1 bg-emerald-100 text-emerald-800 font-bold";
+        badge.textContent = sub.status === 'timeout' ? "Tempo Esgotado" : "Entregue Normalmente";
+      }
+
+      document.getElementById('modal-sub-student').textContent = sub.studentName;
+      document.getElementById('modal-sub-meta').textContent = `Turma: ${sub.classInfo || '-'} • Senha: ${sub.accessCode} • ${new Date(sub.submittedAt).toLocaleString('pt-PT')}`;
+      document.getElementById('modal-sub-autoscore').textContent = `${Number(sub.autoScore).toFixed(2).replace('.', ',')} / ${Number(sub.maxScore).toFixed(1).replace('.', ',')} valores`;
+      document.getElementById('modal-sub-finalscore-input').value = Number(sub.finalScore ?? sub.autoScore).toFixed(2);
+
+      document.getElementById('modal-sub-answers-list').innerHTML = (sub.answers || []).map(ans => `
+        <div class="academic-subcard rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-navy-900">Questão ${ans.questionNumber}</span>
+              ${getDifficultyBadge(ans.difficulty)}
+            </div>
+            <span class="text-xs font-mono font-semibold text-emerald-800">Automática: ${Number(ans.autoPoints).toFixed(2).replace('.', ',')} / ${Number(ans.maxPoints).toFixed(1).replace('.', ',')} val.</span>
+          </div>
+          <p class="text-sm font-bold text-slate-900">${escapeHTML(ans.prompt)}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div class="bg-white border border-slate-300 rounded-lg p-3">
+              <div class="text-[11px] uppercase font-bold text-navy-900 mb-1">Resposta do Estudante:</div>
+              <p class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed">${escapeHTML(ans.studentAnswer)}</p>
+            </div>
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-lg p-3">
+              <div class="text-[11px] uppercase font-bold text-emerald-900 mb-1">Gabarito Esperado:</div>
+              <p class="text-xs text-slate-700 leading-relaxed">${escapeHTML(ans.expectedAnswer)}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('submission-detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeSubmissionModal = function() {
+      const modal = document.getElementById('submission-detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.selectedSubmissionId = null;
+    };
+
+    window.saveAdjustedScore = async function() {
+      if (!state.selectedSubmissionId) return;
+      const newVal = parseFloat(document.getElementById('modal-sub-finalscore-input').value);
+      if (isNaN(newVal) || newVal < 0 || newVal > 20) {
+        showToast("A pontuação deve situar-se entre 0,0 e 20,0 valores.", "warning");
+        return;
+      }
+
+      const rounded = Number(newVal.toFixed(2));
+      try {
+        if (currentUser && db) {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', state.selectedSubmissionId), {
+            finalScore: rounded
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      const sub = state.submissions.find(s => s.id === state.selectedSubmissionId);
+      if (sub) sub.finalScore = rounded;
+      saveLocalState();
+      renderAdminSubmissionsList();
+      showToast("Pontuação ajustada com sucesso!", "success");
+    };
+
+    window.copySubmissionReport = function() {
+      const sub = state.submissions.find(s => s.id === state.selectedSubmissionId);
+      if (!sub) return;
+      copyToClipboardFallback(buildProofMessage(sub).replace(/\*/g, ''));
+      showToast("Relatório copiado!", "success");
+    };
+
+    window.exportResultsCSV = function() {
+      if (state.submissions.length === 0) {
+        showToast("Não existem envios para exportar.", "warning");
+        return;
+      }
+      const headers = ["Estudante", "Turma", "Senha", "Estado", "Nota_Automatica", "Nota_Final", "Cotacao_Maxima", "Data_Hora"];
+      const rows = state.submissions.map(s => [
+        `"${String(s.studentName || '').replace(/"/g, '""')}"`,
+        `"${String(s.classInfo || '').replace(/"/g, '""')}"`,
+        `"${s.accessCode}"`,
+        `"${s.status === 'violation_exit' ? 'ENCERRADA_POR_SAIDA_DA_PAGINA' : 'ENTREGUE'}"`,
+        s.autoScore,
+        s.finalScore ?? s.autoScore,
+        s.maxScore,
+        `"${new Date(s.submittedAt).toLocaleString('pt-PT')}"`
+      ]);
+
+      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", `avaliacao_quimica_osvaldo_braga_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast("Ficheiro CSV exportado!", "success");
+    };
+
+    // --- DEFINIÇÕES E SENHA MESTRA ---
+    function populateSettingsForm() {
+      document.getElementById('cfg-exam-title').value = state.settings.examTitle || "";
+      document.getElementById('cfg-exam-duration').value = state.settings.durationMinutes || 45;
+      document.getElementById('cfg-master-password').value = state.settings.masterPassword || "ADMIN123";
+      document.getElementById('cfg-creator-contact').value = state.settings.creatorContact || "943 108 386";
+    }
+
+    document.getElementById('exam-settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const updated = {
+        ...state.settings,
+        examTitle: document.getElementById('cfg-exam-title').value.trim() || "Avaliação Oficial de Química",
+        durationMinutes: Math.max(1, parseInt(document.getElementById('cfg-exam-duration').value, 10) || 45),
+        masterPassword: document.getElementById('cfg-master-password').value.trim() || "ADMIN123",
+        creatorContact: document.getElementById('cfg-creator-contact').value.trim() || "943 108 386"
+      };
+
+      try {
+        if (currentUser && db) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main'), updated);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      state.settings = updated;
+      saveLocalState();
+      updatePublicSettingsUI();
+      showToast("Definições e senha mestra guardadas!", "success");
+    });
+
+    function renderAdminQuestionsList() {
+      const container = document.getElementById('admin-questions-list');
+      const totalBadge = document.getElementById('admin-total-points-badge');
+      if (!container) return;
+
+      const totalPts = state.questions.reduce((acc, q) => acc + Number(q.points || 0), 0);
+      if (totalBadge) totalBadge.textContent = `Total: ${totalPts.toFixed(1).replace('.', ',')} valores`;
+
+      container.innerHTML = state.questions.map((q, idx) => {
+        const subBadges = (q.type === 'subitems_mcq' && Array.isArray(q.subItems))
+          ? `<div class="flex flex-wrap gap-1.5 mt-2">` + q.subItems.map(s => `
+              <span class="inline-flex items-center gap-1.5 text-xs bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
+                <strong class="font-mono text-navy-900">${escapeHTML(s.label)}</strong>
+                ${getDifficultyBadge(s.difficulty || q.difficulty)}
+                <span class="font-mono text-slate-600">${Number(s.points).toFixed(2).replace('.', ',')} val.</span>
+              </span>
+            `).join('') + `</div>`
+          : '';
+
+        return `
+          <div class="academic-subcard rounded-xl p-4 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono font-bold text-navy-900">Q${idx + 1}</span>
+                ${getDifficultyBadge(q.difficulty)}
+              </div>
+              <span class="text-xs font-mono font-bold text-emerald-800">${Number(q.points).toFixed(1).replace('.', ',')} valores</span>
+            </div>
+            <p class="text-sm font-bold text-slate-900">${escapeHTML(q.prompt)}</p>
+            ${subBadges}
+            <p class="text-xs text-slate-600 pt-1">
+              <strong class="text-slate-800">Gabarito:</strong> ${escapeHTML(q.expectedAnswer || '')}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. HELPERS DE SEGURANÇA E CLIPBOARD
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    function copyToClipboardFallback(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {
+        console.error('Erro ao copiar:', e);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initApp();
+    });
+  </script>
+</body>
+</html>
